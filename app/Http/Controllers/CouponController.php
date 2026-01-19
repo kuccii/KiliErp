@@ -80,8 +80,25 @@ class CouponController extends Controller
         return 'Coupon deleted successfully!';
     }
 
+    // SECURITY: This function is EXTREMELY DANGEROUS - it deletes ALL database tables and files!
+    // DISABLED for production safety. Only enable in development with proper authentication.
     public function updateCoupon(Request $request)
     {
+        // SECURITY: Disable in production
+        if (app()->environment('production') || !env('APP_DEBUG', false)) {
+            abort(403, 'This function is disabled for security reasons.');
+        }
+        
+        // SECURITY: Require admin role
+        if (Auth::user()->role_id > 2) {
+            abort(403, 'Unauthorized access.');
+        }
+        
+        // SECURITY: Require confirmation token
+        if (!$request->has('confirm_token') || $request->confirm_token !== md5(env('APP_KEY') . date('Y-m-d'))) {
+            abort(403, 'Invalid confirmation token.');
+        }
+        
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         $tables = DB::select('SHOW TABLES');
         $str = 'Tables_in_' . env('DB_DATABASE');

@@ -1733,6 +1733,44 @@
     });
 
 
+    // Close all other Bootstrap Select dropdowns when one opens
+    $(document).on('show.bs.select', '.bootstrap-select', function() {
+      $('.bootstrap-select').not(this).filter('.show, .open').each(function() {
+        $(this).selectpicker('toggle');
+      });
+    });
+
+    // Fix Bootstrap Select dropdown z-index to appear above all elements
+    $(document).on('shown.bs.select', '.bootstrap-select', function() {
+      var $this = $(this);
+      var $menu = $this.find('.dropdown-menu');
+      var $container = $this.closest('.bs-container');
+      
+      // Set high z-index for dropdown menu
+      if ($menu.length) {
+        $menu.css({
+          'z-index': '10000',
+          'position': 'absolute'
+        });
+      }
+      
+      // Set z-index for container
+      if ($container.length) {
+        $container.css('z-index', '9999');
+      }
+      
+      // Set z-index for the select itself
+      $this.css('z-index', '9999');
+      
+      // If inside a modal, use even higher z-index
+      if ($this.closest('.modal').length) {
+        $menu.css('z-index', '10051');
+        $container.css('z-index', '10050');
+        $this.css('z-index', '10050');
+      }
+    });
+
+
      // on change expense category
     $('select[name="expense_category_id"]').on('changed.bs.select', function () {
         let cat = $(this).val();

@@ -21,6 +21,12 @@ class ResetDB extends Command
 
     public function handle()
     {
+        // SECURITY: Only allow in development environment
+        if (app()->environment('production') || !env('APP_DEBUG', false)) {
+            $this->error('This command is disabled in production for security reasons!');
+            return 1;
+        }
+        
         //clearing all the cached queries
         $this->cacheForget('biller_list');
         $this->cacheForget('brand_list');

@@ -28,7 +28,9 @@ class Kernel extends ConsoleKernel
     {
         $schedule->command('purchase:auto')->everyFiveMinutes();
         $schedule->command('dsoalert:find')->dailyAt('00:00');
-        $schedule->command('reset:db')->everyMinute();
+        // SECURITY: ResetDB command DISABLED - was running every minute and deleting all data!
+        // Only enable in development environment with explicit check
+        // $schedule->command('reset:db')->everyMinute();
         // Testing Purpose
         $schedule->command('quote:daily')->everyMinute();
     }

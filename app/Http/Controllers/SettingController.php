@@ -41,8 +41,18 @@ class SettingController extends Controller
 
     public function emptyDatabase()
     {
+        // SECURITY: Disable in production unless explicitly enabled
+        if (app()->environment('production') && !env('ALLOW_EMPTY_DATABASE', false)) {
+            return redirect()->back()->with('not_permitted', __('db.This feature is disabled in production for security reasons!'));
+        }
+        
         if(!env('USER_VERIFIED'))
             return redirect()->back()->with('not_permitted', __('db.This feature is disable for demo!'));
+
+        // SECURITY: Require admin role (role_id <= 2)
+        if (Auth::user()->role_id > 2) {
+            return redirect()->back()->with('not_permitted', __('db.Unauthorized access.'));
+        }
 
         // Clear cached queries
         $this->cacheForget('biller_list');

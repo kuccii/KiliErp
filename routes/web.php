@@ -185,8 +185,9 @@ Route::group(['middleware' => 'auth'], function () {
 
 Route::group(['middleware' => ['common', 'auth', 'active']], function () {
 
-    // SECURITY: Route update-coupon sekarang dilindungi auth
-    Route::get('update-coupon', [CouponController::class, 'updateCoupon']);
+    // SECURITY: Route update-coupon DISABLED - Extremely dangerous function that deletes all data!
+    // Only enable in development with proper authentication and confirmation
+    // Route::get('update-coupon', [CouponController::class, 'updateCoupon'])->middleware('role:Admin');
 
     Route::get('/languages', [LanguageController::class, 'index'])->name('languages');
     Route::post('/languages/create', [LanguageController::class, 'store']);

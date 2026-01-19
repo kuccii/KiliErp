@@ -236,6 +236,12 @@ nav.navbar .nav-menu{margin-left:auto}
 .account-dropdown-menu .text-danger{color:#dc3545!important}
 .account-dropdown-menu .text-danger:hover{background:linear-gradient(135deg,#dc3545,#c82333)!important}
 .right-sidebar{display:none!important}
+.modal{display:none!important;z-index:1050!important}
+.modal.show{display:block!important;z-index:1050!important}
+.modal.in{display:block!important}
+.modal-backdrop{display:none!important;z-index:1040!important}
+.modal-backdrop.show{display:block!important}
+.modal-backdrop.in{display:block!important}
 .modal-content{border-radius:24px;box-shadow:0 32px 64px rgba(0,105,137,.15);background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.5)}
 .page .container-fluid{max-width:1440px;margin:0 auto}
 .card-header{background:rgba(255,255,255,.5);border-bottom:1px solid rgba(0,105,137,.08);border-radius:20px 20px 0 0}
@@ -243,6 +249,47 @@ nav.navbar .nav-menu{margin-left:auto}
 
 /* Footer / Payment Options - Glassmorphism */
 .payment-options{background:rgba(255,255,255,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.5);box-shadow:0 -8px 32px rgba(0,105,137,.08)}
+
+/* ============================================
+   BOOTSTRAP SELECT & DROPDOWN Z-INDEX FIX
+   ============================================ */
+/* Bootstrap Select - Ensure dropdowns appear above everything */
+.bootstrap-select{position:relative}
+.bootstrap-select.show,.bootstrap-select.open{z-index:9999!important}
+/* DO NOT force display:block on all dropdown menus - only when open */
+.bootstrap-select .dropdown-menu{position:absolute!important;z-index:10000!important}
+.bootstrap-select.show .dropdown-menu,.bootstrap-select.open .dropdown-menu{display:block!important;z-index:10000!important;position:absolute!important}
+.bootstrap-select.bs-container{position:absolute!important;z-index:9999!important}
+.bootstrap-select.bs-container .dropdown-menu{z-index:10000!important;position:absolute!important}
+/* Hide dropdown menus by default */
+.bootstrap-select:not(.show):not(.open) .dropdown-menu{display:none!important}
+
+/* Bootstrap Select in modals - even higher z-index */
+.modal .bootstrap-select{position:relative;z-index:10050!important}
+.modal .bootstrap-select.show,.modal .bootstrap-select.open{z-index:10050!important}
+.modal .bootstrap-select .dropdown-menu{z-index:10051!important;position:absolute!important}
+.modal .bootstrap-select.show .dropdown-menu,.modal .bootstrap-select.open .dropdown-menu{z-index:10051!important}
+.modal .bootstrap-select.bs-container{z-index:10050!important}
+.modal .bootstrap-select.bs-container .dropdown-menu{z-index:10051!important}
+
+/* Bootstrap Select in DataTables */
+.dataTables_wrapper .bootstrap-select{position:relative;z-index:9999!important}
+.dataTables_wrapper .bootstrap-select.show,.dataTables_wrapper .bootstrap-select.open{z-index:9999!important}
+.dataTables_wrapper .bootstrap-select .dropdown-menu{z-index:10000!important;position:absolute!important}
+.dataTables_wrapper .bootstrap-select.bs-container{z-index:9999!important}
+
+/* Regular Bootstrap dropdowns - ensure they appear above content */
+.dropdown-menu{position:absolute!important;z-index:1000!important;display:none!important}
+.dropdown.show .dropdown-menu,.dropdown.open .dropdown-menu{display:block!important;z-index:1000!important;position:absolute!important}
+.nav-item.dropdown.show .dropdown-menu,.nav-item.dropdown.open .dropdown-menu{display:block!important;z-index:1000!important;position:absolute!important}
+
+/* Ensure dropdown items are clickable */
+.bootstrap-select .dropdown-menu .dropdown-item,.dropdown-menu .dropdown-item{pointer-events:auto!important;cursor:pointer!important;position:relative;z-index:1}
+.bootstrap-select .dropdown-menu li a{pointer-events:auto!important;cursor:pointer!important}
+
+/* Fix for nested dropdowns - only show when parent is open */
+.bootstrap-select.show .dropdown-menu.show,.bootstrap-select.open .dropdown-menu.show{display:block!important;z-index:10000!important}
+.bootstrap-select:not(.show):not(.open) .dropdown-menu{display:none!important}
 
 /* ============================================
    POS PAGE
