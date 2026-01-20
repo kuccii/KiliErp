@@ -1281,6 +1281,34 @@
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
       }
     });
+    
+    // Helper function to safely alert server responses (prevents HTML from showing in alerts)
+    function safeAlert(data, defaultMessage) {
+        defaultMessage = defaultMessage || 'Operation completed successfully!';
+        
+        // Check if data is HTML
+        if (typeof data === 'string') {
+            var trimmed = data.trim();
+            if (trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html') || trimmed.startsWith('<!')) {
+                alert('An error occurred. Please refresh the page and try again.');
+                console.error('Server returned HTML instead of expected response:', trimmed.substring(0, 200));
+                return false;
+            }
+        }
+        
+        // Check if data is a JSON object with success/message
+        if (data && typeof data === 'object') {
+            if (data.success !== undefined) {
+                alert(data.message || defaultMessage);
+                return data.success;
+            }
+        }
+        
+        // Regular string response
+        alert(data || defaultMessage);
+        return true;
+    }
+    
     var theme = <?php echo json_encode($theme); ?>;
     if (theme == 'dark') {
       $('body').addClass('dark-mode');
@@ -1732,42 +1760,34 @@
       style: 'btn-link',
     });
 
-
-    // Close all other Bootstrap Select dropdowns when one opens
-    $(document).on('show.bs.select', '.bootstrap-select', function() {
-      $('.bootstrap-select').not(this).filter('.show, .open').each(function() {
-        $(this).selectpicker('toggle');
-      });
-    });
-
-    // Fix Bootstrap Select dropdown z-index to appear above all elements
+    // Fix Bootstrap Select z-index when dropdown opens - ensure it's above all elements
     $(document).on('shown.bs.select', '.bootstrap-select', function() {
-      var $this = $(this);
-      var $menu = $this.find('.dropdown-menu');
-      var $container = $this.closest('.bs-container');
-      
-      // Set high z-index for dropdown menu
-      if ($menu.length) {
-        $menu.css({
-          'z-index': '10000',
-          'position': 'absolute'
-        });
-      }
-      
-      // Set z-index for container
+      var $container = $('.bs-container').last();
       if ($container.length) {
-        $container.css('z-index', '9999');
+        // Use z-index higher than navbar (1050), apps drawer (9999), account dropdown (1070)
+        var zIndex = $(this).closest('.modal').length ? 10051 : 10050;
+        // Use setProperty to ensure it overrides any CSS
+        $container[0].style.setProperty('z-index', zIndex, 'important');
+        var $menu = $container.find('.dropdown-menu');
+        if ($menu.length) {
+          $menu[0].style.setProperty('z-index', zIndex, 'important');
+        }
       }
-      
-      // Set z-index for the select itself
-      $this.css('z-index', '9999');
-      
-      // If inside a modal, use even higher z-index
-      if ($this.closest('.modal').length) {
-        $menu.css('z-index', '10051');
-        $container.css('z-index', '10050');
-        $this.css('z-index', '10050');
-      }
+    });
+    
+    // Also fix on 'show' event to catch it earlier
+    $(document).on('show.bs.select', '.bootstrap-select', function() {
+      setTimeout(function() {
+        var $container = $('.bs-container').last();
+        if ($container.length) {
+          var zIndex = $(this).closest('.modal').length ? 100051 : 100050;
+          $container[0].style.setProperty('z-index', zIndex, 'important');
+          var $menu = $container.find('.dropdown-menu');
+          if ($menu.length) {
+            $menu[0].style.setProperty('z-index', zIndex, 'important');
+          }
+        }
+      }.bind(this), 0);
     });
 
 

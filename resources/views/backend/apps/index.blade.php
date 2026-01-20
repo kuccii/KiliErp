@@ -7,13 +7,13 @@
     <div class="container-fluid">
         <div class="apps-header">
             <div class="apps-header-info">
-                <h4 class="mb-0">{{ __('db.apps') !== 'db.apps' ? __('db.apps') : 'Apps' }}</h4>
-                <small>{{ __('db.Search') !== 'db.Search' ? __('db.Search') : 'Search' }} & {{ __('db.apps') !== 'db.apps' ? __('db.apps') : 'explore' }}</small>
+                <h4 class="mb-0">{{ trans_db('db.apps', 'Apps') }}</h4>
+                <small>{{ trans_db('db.Search', 'Search') }} & {{ trans_db('db.apps', 'explore') }}</small>
             </div>
             <div class="app-search">
                 <div class="search-wrapper">
                     <i class="fa fa-search search-icon"></i>
-                    <input id="app-search-input" class="form-control" type="text" placeholder="{{ __('db.Search') !== 'db.Search' ? __('db.Search') : 'Search' }} apps..." />
+                    <input id="app-search-input" class="form-control" type="text" placeholder="{{ trans_db('db.Search', 'Search') }} apps..." />
                 </div>
             </div>
         </div>
@@ -28,13 +28,13 @@
                     </button>
                     <div>
                         <h5 id="apps-group-title" class="mb-0"></h5>
-                        <small class="text-muted">{{ __('db.Tap_app') ?? 'Tap an app to open' }}</small>
+                        <small class="text-muted">{{ trans_db('db.Tap_app', 'Tap an app to open') }}</small>
                     </div>
                 </div>
                 <div id="apps-group-grid" class="app-grid app-group-grid"></div>
             </div>
         </div>
-        <div id="apps-empty" class="apps-empty d-none">{{ __('db.No_data_available') !== 'db.No_data_available' ? __('db.No_data_available') : 'No apps match your search.' }}</div>
+        <div id="apps-empty" class="apps-empty d-none">{{ trans_db('db.No_data_available', 'No apps match your search.') }}</div>
     </div>
 </section>
 @endsection

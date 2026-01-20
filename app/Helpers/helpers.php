@@ -56,3 +56,23 @@ if (!function_exists('normalize_to_sql_datetime')) {
         }
     }
 }
+
+if (!function_exists('trans_db')) {
+    /**
+     * Translation helper that removes 'db.' prefix if translation equals key
+     * This prevents showing 'db.Something' when translation is missing
+     */
+    function trans_db($key, $default = null) {
+        $translation = __($key);
+        
+        // If translation equals the key (meaning translation not found), remove 'db.' prefix
+        if ($translation === $key && strpos($key, 'db.') === 0) {
+            $cleanKey = str_replace('db.', '', $key);
+            // Convert camelCase or snake_case to readable text
+            $cleanKey = ucwords(str_replace(['_', '.'], ' ', $cleanKey));
+            return $default ?? $cleanKey;
+        }
+        
+        return $translation;
+    }
+}

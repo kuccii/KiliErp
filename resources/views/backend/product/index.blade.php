@@ -668,10 +668,46 @@
                                 data:{
                                     productIdArray: product_id
                                 },
+                                dataType: 'json',
                                 success:function(data) {
-                                    alert(data);
-                                    //dt.rows({ page: 'current', selected: true }).deselect();
-                                    dt.rows({ page: 'current', selected: true }).remove().draw(false);
+                                    // Check if response is valid JSON
+                                    if (data && typeof data === 'object') {
+                                        if (data.success) {
+                                            alert(data.message || 'Product deleted successfully!');
+                                            dt.rows({ page: 'current', selected: true }).remove().draw(false);
+                                        } else {
+                                            alert(data.message || 'An error occurred while deleting products.');
+                                        }
+                                    } else {
+                                        // Fallback for non-JSON responses (backward compatibility)
+                                        var responseText = typeof data === 'string' ? data : JSON.stringify(data);
+                                        if (responseText.trim().startsWith('<!DOCTYPE') || responseText.trim().startsWith('<html')) {
+                                            alert('An error occurred. Please refresh the page and try again.');
+                                            console.error('Server returned HTML instead of JSON:', responseText.substring(0, 200));
+                                        } else {
+                                            alert(responseText || 'Product deleted successfully!');
+                                            dt.rows({ page: 'current', selected: true }).remove().draw(false);
+                                        }
+                                    }
+                                },
+                                error: function(xhr, status, error) {
+                                    var errorMessage = 'An error occurred while deleting products.';
+                                    
+                                    // Try to parse JSON error response
+                                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                                        errorMessage = xhr.responseJSON.message;
+                                    } else if (xhr.status === 419) {
+                                        errorMessage = 'Session expired. Please refresh the page and try again.';
+                                    } else if (xhr.status === 500) {
+                                        errorMessage = 'Server error. Please try again later.';
+                                    } else if (xhr.status === 404) {
+                                        errorMessage = 'Product not found.';
+                                    } else if (xhr.status === 403) {
+                                        errorMessage = 'You do not have permission to delete products.';
+                                    }
+                                    
+                                    alert(errorMessage);
+                                    console.error('Delete error:', xhr.status, error, xhr.responseText);
                                 }
                             });
                         }

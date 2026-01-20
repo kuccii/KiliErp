@@ -271,7 +271,16 @@
                                                  dt.row($(this).closest('tr')).remove().draw(false);
                                             }
                                         });
-                                        alert(data);
+                                    safeAlert(data, 'Biller deleted successfully!');
+                                },
+                                error: function(xhr, status, error) {
+                                    var errorMessage = 'An error occurred while deleting billers.';
+                                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                                        errorMessage = xhr.responseJSON.message;
+                                    } else if (xhr.status === 419) {
+                                        errorMessage = 'Session expired. Please refresh the page and try again.';
+                                    }
+                                    alert(errorMessage);
                                 }
                             });
                             // dt.rows({ page: 'current', selected: true }).remove().draw(false);

@@ -2112,22 +2112,42 @@ class ProductController extends Controller
 
     public function deleteBySelection(Request $request)
     {
-        $product_id = $request['productIdArray'];
-        foreach ($product_id as $id) {
-            $lims_product_data = Product::findOrFail($id);
-            $lims_product_data->is_active = false;
-            $lims_product_data->save();
+        try {
+            $product_id = $request['productIdArray'];
+            // Filter out empty/null values
+            $product_id = array_filter($product_id, function($id) {
+                return !empty($id) && $id !== null && $id !== '';
+            });
+            
+            foreach ($product_id as $id) {
+                $lims_product_data = Product::find($id);
+                
+                if ($lims_product_data) {
+                    $lims_product_data->is_active = false;
+                    $lims_product_data->save();
 
-            if($lims_product_data->image) {
-                $images = explode(",", $lims_product_data->image);
-                foreach ($images as $image) {
-                    $this->deleteImageFromStorage($image);
+                    if($lims_product_data->image) {
+                        $images = explode(",", $lims_product_data->image);
+                        foreach ($images as $image) {
+                            $this->deleteImageFromStorage($image);
+                        }
+                    }
                 }
             }
+            $this->cacheForget('product_list');
+            $this->cacheForget('product_list_with_variant');
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Product deleted successfully!'
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error deleting products: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Error deleting products: ' . $e->getMessage()
+            ], 500);
         }
-        $this->cacheForget('product_list');
-        $this->cacheForget('product_list_with_variant');
-        return 'Product deleted successfully!';
     }
 
     public function destroy($id)
